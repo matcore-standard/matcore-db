@@ -17,7 +17,7 @@ through the record's `dataset-location`.
 
 ## The rulings, in reading order
 All in `../matcore/docs/decisions/`:
-1. `0090-matterstack-database-answers.md`, with its five amendments: what this package does. A later amendment replaces
+1. `0090-matterstack-database-answers.md`, with its six amendments: what this package does. A later amendment replaces
    parts of an earlier item, so read it to the end before building anything.
 2. `0089-tools-and-database.md`, items 7 to 11 and the fifth amendment: where the package sits, why not MongoDB or a
    graph database, and why it has its own repository.
@@ -36,9 +36,14 @@ same tests. SQLite comes first. A SQLite index on a server stays on the server's
   nothing specific to one cloud provider.
 - A record is written at `<root>/<id>/<dataset-version>/<revision>.json`; this package assigns `<revision>`, from 1.
 - Each record is kept whole, `x-` members included.
+- A rebuild keeps every stored record. Where a later `matcore` finds an error in one, the record stays and its stored
+  findings are replaced with the new ones.
 
 **Ingest.**
 - A record with a validation error is refused. Warnings and notes are stored with the record.
+- An id that is not safe as one folder name is refused, with the reason: at least one containing `/` or `\`, and `.`
+  and `..`. Ids are never rewritten or encoded, so a DOI cannot serve as the id of a stored record. Pull request 1
+  settles the full list.
 - Ingesting a record identical to a stored revision changes nothing, so a retried job does no harm.
 - A different record under a stored `(id, dataset-version)` becomes the next revision only if its provenance has one
   more Metadata update or Admin update event than the stored record, and no more Version update events, and its
@@ -105,18 +110,12 @@ Each needs the human's decision before the code that depends on it.
    first search pull request, with a worked filter for each of the seven questions that a search answers.
 2. **The test for elements** (0090): an operator, or a path into the elements derived from formulas. "Contains text"
    cannot serve, since H matches the H in Hf.
-3. **Ids in file paths.** `matcore › id` is a string with no pattern, so an id may hold a slash (a DOI does) or `..`,
-   which could place a file outside its folder. Recommended: refuse an id that is not safe as one folder name, saying
-   why. The alternative is to encode it.
-4. **Rebuilding under a newer validator.** A stored record may gain an error when `matcore` gains a check.
-   Recommended: a rebuild keeps the record and stores the new findings, since refusal applies to ingest only.
-5. **The public index's rule as a setting.** Recommended: one configuration flag, so that both kinds of server run the
+3. **The public index's rule as a setting.** Recommended: one configuration flag, so that both kinds of server run the
    same code.
-6. **When 0.1.0 goes to PyPI.** Recommended: after pull request 4 below, when a person can use it locally.
+4. **When 0.1.0 goes to PyPI.** Recommended: after pull request 4 below, when a person can use it locally.
 
-## Proposed order of work (PROPOSED, NOT DECIDED)
+## Order of work (0090, sixth amendment)
 1. Package and CI; the record store; ingest and rebuild with SQLite; `matcore-db ingest` and `matcore-db rebuild`.
-   Needs open points 3 and 4.
 2. Search, in Python and on the command line. Needs open points 1 and 2.
 3. The other queries: get, versions, compare, lineage, included quantities, facets.
 4. The MCP server over stdio, with the nine tools.
@@ -144,4 +143,6 @@ The index of published records waits for the decision on how ids are assigned (0
 
 ## Status
 - [done, 2026-12-15] Repository created, with its licence.
-- [next] The human decides open points 3 and 4, and the order of work; then pull request 1.
+- [done, 2026-12-15] The human decided how unsafe ids and rebuilds are handled, and the order of work (0090, sixth
+  amendment).
+- [next] Pull request 1.
